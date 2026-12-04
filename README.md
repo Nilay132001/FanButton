@@ -7,7 +7,7 @@ FanButton does not talk to the fans itself. It is a small SwiftUI front end for 
 ## Features
 
 - Live CPU and GPU temperatures (the hottest `TC`/`Tp` and `TG`/`Tg` sensors, the same families ThermalForge's own safety check watches) and each fan's speed and mode (Auto or Manual).
-- A fan speed slider in 100 rpm steps, from the speed macOS last picked on its own up to the slowest fan's maximum.
+- A fan speed slider in 100 rpm steps, from the last automatic speed up to the slowest fan's maximum.
 - **Boost fans** (full speed) and **Automatic (macOS)** (hand control back to macOS).
 - **Pop out as widget**: a small floating window with the temperatures and fan speeds. Drag it anywhere; it stays on top, shows on every Space, and comes back where you left it the next time FanButton starts.
 - Errors from ThermalForge are shown in the panel word for word.
@@ -62,10 +62,11 @@ THERMALFORGE_PATH=/path/to/fake-thermalforge FanButton.app/Contents/MacOS/FanBut
 
 ## Safety
 
-- The slider never goes below the speed macOS last picked on its own (and never below the fans' hardware minimum), so a manual speed only ever makes the fans faster than Apple's automatic setting.
+- The slider never goes below the last automatic speed FanButton saw (and never below the fans' hardware minimum), so a manual speed is normally faster than Apple's automatic setting. If the fans were already on a manual speed when FanButton started, the floor is that current speed instead.
 - The slider tops out at the slowest fan's maximum, because `thermalforge set` drives every fan.
-- ThermalForge still applies its own limits on top: it forces full speed at 95°C and resets to Apple defaults within 15 seconds if its app crashes.
-- Quitting FanButton does not reset the fans. Press **Automatic (macOS)** first.
+- ThermalForge adds its own safety check: if a critical sensor reaches 95°C while a manual speed is holding the fans too low, it forces them to maximum.
+- ThermalForge's 15-second reset to Apple defaults applies only when ThermalForge's own app stops. Speeds that FanButton sets through the `thermalforge` command stay in place if FanButton quits or crashes, until you press **Automatic (macOS)**.
+- So before quitting FanButton, press **Automatic (macOS)**.
 
 ## Design notes
 
